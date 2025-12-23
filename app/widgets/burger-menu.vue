@@ -10,19 +10,22 @@
     </div>
     <div class="flex mt-[48px] gap-[15px]">
       <img
-        src="/_nuxt/assets/svg/dark/facebook.svg"
+        :src="icons.facebook"
         alt="Facebook"
         class="w-11 h-11"
       />
-      <img src="/_nuxt/assets/svg/dark/inst.svg" alt="Instagram" class="w-11 h-11" />
-      <img src="/_nuxt/assets/svg/dark/x.svg" alt="X" class="w-11 h-11" />
+      <img :src="icons.instagram" alt="Instagram" class="w-11 h-11" />
+      <img :src="icons.x" alt="X" class="w-11 h-11" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import { useBurgerMenuStore } from "~/shared/store/useBurgerMenu";
+import { useAssets } from "~/shared/composables/useAssets";
+
 const { t } = useI18n();
+const { icons } = useAssets();
 
 const isTablet = ref(false);
 

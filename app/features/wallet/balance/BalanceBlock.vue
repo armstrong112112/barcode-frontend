@@ -37,6 +37,9 @@ import Button from "~/shared/ui/Button.vue";
 import CurrencySlot from "./CurrencySlot.vue";
 import { useCurrencyMapping } from "~/shared/composables/useCurrencyMapping";
 import { useMoneyFormatting } from "~/shared/composables/useMoneyFormatting";
+import { useAssets } from "~/shared/composables/useAssets";
+import { getWalletService } from "~/shared/api";
+import { useWalletStore } from "~/shared/store";
 
 const localePath = useLocalePath();
 const router = useRouter();
@@ -44,18 +47,27 @@ const router = useRouter();
 const { createCurrencyBalance, getCurrencyIcon, getCurrencyName } =
   useCurrencyMapping();
 const { formatTotalBalance, calculateTotalValue } = useMoneyFormatting();
+const { icons } = useAssets();
+const walletService = getWalletService();
+const walletStore = useWalletStore();
 
-// Mock data - в реальном приложении это будет приходить из API
-const mockBalances = [
-  { currency: "BTC", amount: 0.0000003, usdValue: 150 },
-  { currency: "USDT", amount: 200, usdValue: 200 },
-  { currency: "ETH", amount: 0.0003, usdValue: 50 },
-  { currency: "LTC", amount: 0.0, usdValue: 0 },
-];
+// Load balances from API if not already loaded
+onMounted(async () => {
+  if (!walletStore.hasBalances) {
+    try {
+      await walletService.getBalances();
+    } catch (error) {
+      console.error('Failed to load balances:', error);
+    }
+  }
+});
+
+// Get balances from store
+const balances = computed(() => walletStore.balances);
 
 // Create currency balances with formatted values
 const currencies = computed(() => {
-  return mockBalances.map(balance => {
+  return balances.value.map(balance => {
     const currencyBalance = createCurrencyBalance(
       balance.currency,
       balance.amount,
@@ -66,7 +78,7 @@ const currencies = computed(() => {
       return {
         name: balance.currency,
         value: `${balance.amount} ${balance.currency}`,
-        svg: "/_nuxt/assets/svg/dark/wallet.svg",
+        svg: icons.wallet,
         color: "#6B7280",
       };
     }
@@ -84,7 +96,7 @@ const currencies = computed(() => {
 
 // Calculate total balance in USD
 const totalBalance = computed(() => {
-  const totalUsdValue = calculateTotalValue(mockBalances);
+  const totalUsdValue = calculateTotalValue(balances.value);
   return formatTotalBalance(totalUsdValue, "USD");
 });
 </script>

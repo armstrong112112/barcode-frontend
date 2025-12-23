@@ -2,7 +2,7 @@
   <div class="overflow-y-hidden">
     <div class="flex flex-col max-w-[500px] mx-auto w-full mt-7 relative">
       <img
-        src="/_nuxt/assets/svg/dark/Chevron-Left.svg"
+        :src="icons.chevronLeft"
         alt="arrow-left"
         class="h-10 fill-black absolute cursor-pointer"
         @click="router.back()"
@@ -21,7 +21,7 @@
         <div class="flex px-6 py-5 gap-3 items-center justify-between w-full">
           <div class="flex gap-3 items-center w-full">
             <img
-              src="/_nuxt/assets/svg/dark/BTC-wallet.svg"
+              :src="getCurrencyIcon('BTC')"
               alt="BTC"
               class="w-9 h-9"
             />
@@ -35,7 +35,7 @@
             </div>
           </div>
           <img
-            src="/_nuxt/assets/svg/dark/Chevron-Left.svg"
+            :src="icons.chevronLeft"
             alt="Expand"
             class="py-3 rotate-270 brightness-75 cursor-pointer fill-text-alternative-secondary"
           />
@@ -71,5 +71,8 @@
 
 <script setup lang="ts">
 import Button from "~/shared/ui/Button.vue";
+import { useAssets } from "~/shared/composables/useAssets";
+
 const router = useRouter();
+const { icons, getCurrencyIcon } = useAssets();
 </script>

@@ -11,12 +11,12 @@
         <div class="flex gap-4 md:h-[590px] h-[366px] max-w-full max-lg:mb-8">
           <Swiper :modules="[Thumbs]" :slides-per-view="6.5" direction="vertical" :space-between="8" :watch-slides-progress="true" :free-mode="true" @swiper="onThumbsSwiper" class="max-h-[590px] max-w-[70px] min-w-[70px] !mx-0 lg:!flex !hidden">
             <SwiperSlide v-for="item in 5" :key="item" class="rounded-[12px] overflow-hidden">
-              <img src="@/assets/images/store.png" alt="" class="w-full h-full object-cover">
+              <img :src="images.store" alt="" class="w-full h-full object-cover">
             </SwiperSlide>
           </Swiper>
           <Swiper :modules="[Thumbs]" :thumbs="{ swiper: thumbsSwiper }"  :breakpoints="breakpoints" class="lg:max-w-[527px] max-w-full !mx-0 main-slider">
             <SwiperSlide v-for="item in 5" :key="item">
-              <img src="@/assets/images/store.png" alt="" class="w-full h-full object-cover rounded-[24px]">
+              <img :src="images.store" alt="" class="w-full h-full object-cover rounded-[24px]">
             </SwiperSlide>
           </Swiper>
         </div>
@@ -55,9 +55,12 @@ import Button from '~/shared/ui/Button.vue';
 import MinusIcon from '~/components/icons/MinusIcon.vue';
 import PlusIcon from '~/components/icons/PlusIcon.vue';
 import BackIcon from '~/components/icons/BackIcon.vue';
+import { useAssets } from "~/shared/composables/useAssets";
 import { ref } from 'vue';
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { Thumbs } from 'swiper/modules';
+
+const { images } = useAssets();
 
 const thumbsSwiper = ref<any | null>(null)
 

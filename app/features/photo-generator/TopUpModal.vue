@@ -111,6 +111,7 @@
 import Button from "~/shared/ui/Button.vue";
 import Input from "~/shared/ui/Input.vue";
 import { useCurrencyMapping } from "~/shared/composables/useCurrencyMapping";
+import { useAssets } from "~/shared/composables/useAssets";
 
 const { getCurrencyInfo } = useCurrencyMapping();
 
@@ -180,7 +181,8 @@ const handleSelectCrypto = () => {
 };
 
 const currencyInfo = computed(() => getCurrencyInfo(props.selectedCurrency));
-const currencyIcon = computed(() => currencyInfo.value?.icon || "/_nuxt/assets/svg/dark/BTC-wallet.svg");
+const { getCurrencyIcon } = useAssets();
+const currencyIcon = computed(() => currencyInfo.value?.icon || getCurrencyIcon("BTC"));
 const currencyName = computed(() => currencyInfo.value?.name || "Bitcoin");
 
 const amount = ref(props.btcAmount);

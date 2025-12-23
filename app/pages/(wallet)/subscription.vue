@@ -2,7 +2,7 @@
   <div class="overflow-y-hidden">
     <div class="flex flex-col max-w-[500px] mx-auto w-full mt-7 relative">
       <img
-        src="/_nuxt/assets/svg/dark/Chevron-Left.svg"
+        :src="icons.chevronLeft"
         alt="arrow-left"
         class="h-10 fill-black absolute cursor-pointer"
         @click="router.back()"
@@ -41,7 +41,7 @@
         >
           <div class="flex gap-3">
             <img
-              src="/_nuxt/assets/svg/dark/Frame 1321315575.svg"
+              :src="icons.frame1321315575"
               alt="BTC"
               class="w-10 h-10"
             />
@@ -53,7 +53,7 @@
             </div>
           </div>
           <img
-            src="/_nuxt/assets/svg/dark/Chevron-Left.svg"
+            :src="icons.chevronLeft"
             alt="Expand"
             class="py-3 rotate-270 brightness-75 cursor-pointer"
           />
@@ -95,7 +95,10 @@
 
 <script setup lang="ts">
 import Button from "~/shared/ui/Button.vue";
+import { useAssets } from "~/shared/composables/useAssets";
+
 const router = useRouter();
+const { icons } = useAssets();
 const packages = [
   {
     id: 1,

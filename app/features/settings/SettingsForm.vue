@@ -142,7 +142,7 @@
         :class="{ 'border border-red-500': getFieldError('telegramLink') }"
       >
         <img
-          src="/_nuxt/assets/svg/dark/Telegram.svg"
+          :src="icons.telegram"
           :alt="$t('settings.telegram_alt')"
           class="w-[18px] h-[18px]"
         />
@@ -204,8 +204,10 @@ import { useFormState } from "~/shared/composables/useFormState";
 import { useFormValidation } from "~/shared/composables/useFormValidation";
 import { useFormSubmit } from "~/shared/composables/useFormSubmit";
 import { useFileUpload } from "~/shared/composables/useFileUpload";
+import { useAssets } from "~/shared/composables/useAssets";
 
 const { t } = useI18n();
+const { icons } = useAssets();
 
 // Form state management
 interface SettingsFormData {

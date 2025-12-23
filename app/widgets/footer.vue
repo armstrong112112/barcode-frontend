@@ -4,16 +4,16 @@
       <h1 class="text-2xl font-roboto uppercase font-bold">Logo</h1>
       <div class="flex gap-[15px]">
         <img
-          src="/_nuxt/assets/svg/dark/facebook.svg"
+          :src="icons.facebook"
           alt="Facebook"
           class="w-11 h-11"
         />
         <img
-          src="/_nuxt/assets/svg/dark/inst.svg"
+          :src="icons.instagram"
           alt="Instagram"
           class="w-11 h-11"
         />
-        <img src="/_nuxt/assets/svg/dark/x.svg" alt="X" class="w-11 h-11" />
+        <img :src="icons.x" alt="X" class="w-11 h-11" />
       </div>
     </div>
     <div class="flex gap-[82px]">
@@ -145,16 +145,16 @@
       </div>
       <div class="flex gap-[15px] mt-4">
         <img
-          src="/_nuxt/assets/svg/dark/facebook.svg"
+          :src="icons.facebook"
           alt="Facebook"
           class="w-11 h-11"
         />
         <img
-          src="/_nuxt/assets/svg/dark/inst.svg"
+          :src="icons.instagram"
           alt="Instagram"
           class="w-11 h-11"
         />
-        <img src="/_nuxt/assets/svg/dark/x.svg" alt="X" class="w-11 h-11" />
+        <img :src="icons.x" alt="X" class="w-11 h-11" />
       </div>
       <div class="flex flex-col mt-4">
         <h5 class="text-sm text-white/75">© 2025 Barcode AI</h5>
@@ -166,6 +166,9 @@
 
 <script setup lang="ts">
 import Button from "~/shared/ui/Button.vue";
+import { useAssets } from "~/shared/composables/useAssets";
+
 const { t } = useI18n();
 const localePath = useLocalePath();
+const { icons } = useAssets();
 </script>

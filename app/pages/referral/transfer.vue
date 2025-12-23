@@ -1,5 +1,5 @@
 <template>
-  <div class="transfer-page">
+  <div class="transfer-page" :style="transferPageStyle">
     <div class="container">
       <div class="flex flex-col items-center justify-center min-h-screen">
         <!-- <div class="max-w-1/2 w-full bg-transparent h-screen px-14 py-12 gradient-border-container"> -->
@@ -30,6 +30,7 @@
 <script setup lang="ts">
 import Content from "~/features/referral/TransferModal/content.vue";
 import { useMoneyFormatting } from "~/shared/composables/useMoneyFormatting";
+import { useAssets } from "~/shared/composables/useAssets";
 
 definePageMeta({
   layout: 'empty'
@@ -39,6 +40,41 @@ const { t } = useI18n();
 const router = useRouter();
 const localePath = useLocalePath();
 const { formatTotalBalance } = useMoneyFormatting();
+const { getCurrencyIcon, backgrounds } = useAssets();
+
+const windowWidth = ref(0);
+
+onMounted(() => {
+  if (process.client) {
+    windowWidth.value = window.innerWidth;
+    const updateWidth = () => {
+      windowWidth.value = window.innerWidth;
+    };
+    window.addEventListener('resize', updateWidth);
+    onUnmounted(() => {
+      window.removeEventListener('resize', updateWidth);
+    });
+  }
+});
+
+const transferPageStyle = computed(() => {
+  const isMobile = windowWidth.value <= 480;
+  const isTablet = windowWidth.value <= 1024 && windowWidth.value > 480;
+  
+  let bgImage = backgrounds.error;
+  if (isMobile) {
+    bgImage = backgrounds.errorMobile;
+  } else if (isTablet) {
+    bgImage = backgrounds.errorTablet;
+  }
+  
+  return {
+    backgroundImage: `url('${bgImage}')`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+  };
+});
 
 // Transfer data
 const transferAmount = ref(600);
@@ -58,7 +94,7 @@ const sourceOptions = computed(() => [
 const recipient = computed(() => ({
   name: "Bitcoin",
   address: "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh",
-  icon: "/_nuxt/assets/svg/dark/BTC-wallet.svg",
+  icon: getCurrencyIcon("BTC"),
 }));
 
 const selectedSource = computed(() => {
@@ -91,22 +127,7 @@ const handleTransfer = (data: {
 
 <style scoped>
 .transfer-page {
-  background-image: url('@/assets/images/bg-error.png');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-@media (max-width: 1024px) {
-  .transfer-page {
-    background-image: url('@/assets/images/bg-error-tablet.png');
-  }
-}
-
-@media (max-width: 480px) {
-  .transfer-page {
-    background-image: url('@/assets/images/bg-error-mobile.png');
-  }
+  /* Background styles are applied via :style binding */
 }
 
 .gradient-border-container {

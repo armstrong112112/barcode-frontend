@@ -5,26 +5,15 @@
         {{ $t("referral.title") }}
       </h1>
       <div class="mt-[38px] w-full flex gap-4 mobile:flex-col">
-        <ReferralBalanceBlock
-          :top-section="topSection"
-          :bottom-section="bottomSection"
-          container-class="flex-1 w-full"
-        />
-        <ReferralStatsBlock
-          :total-label="statsBlock.totalLabel"
-          :total-count="statsBlock.totalCount"
-          :levels="statsBlock.levels"
-          container-class="flex-1 w-full"
-        />
+        <ReferralBalanceBlock :top-section="topSection" :bottom-section="bottomSection"
+          container-class="flex-1 w-full" />
+        <ReferralStatsBlock :total-label="statsBlock.totalLabel" :total-count="statsBlock.totalCount"
+          :levels="statsBlock.levels" container-class="flex-1 w-full" />
       </div>
       <div class="mt-4 w-full">
-        <ReferralProgramCard
-          :title="programCard.title"
-          :commission-rules="programCard.commissionRules"
-          :referral-link="programCard.referralLink"
-          :copy-button-text="programCard.copyButtonText"
-          container-class="w-full"
-        />
+        <ReferralProgramCard :title="programCard.title" :commission-rules="programCard.commissionRules"
+          :referral-link="programCard.referralLink" :copy-button-text="programCard.copyButtonText"
+          container-class="w-full" />
       </div>
     </div>
   </NuxtLayout>
@@ -35,67 +24,91 @@ import ReferralBalanceBlock from "~/features/referral/ReferralBalanceBlock.vue";
 import ReferralStatsBlock from "~/features/referral/ReferralStatsBlock.vue";
 import ReferralProgramCard from "~/features/referral/ReferralProgramCard.vue";
 import { useMoneyFormatting } from "~/shared/composables/useMoneyFormatting";
+import { getReferralService } from "~/shared/api";
+import { useReferralStore } from "~/shared/store";
 
 const { t } = useI18n();
 const router = useRouter();
 const localePath = useLocalePath();
 const { formatTotalBalance } = useMoneyFormatting();
+const referralService = getReferralService();
+const referralStore = useReferralStore();
 
-// Mock data - в реальном приложении это будет приходить из API
-const totallyEarned = 1000;
-const unclaimedBalance = 600;
+// Load referral data from API if not already loaded
+onMounted(async () => {
+  if (!referralStore.hasBalance || !referralStore.hasStats || !referralStore.hasProgram) {
+    try {
+      await Promise.all([
+        referralService.getBalance(),
+        referralService.getStats(),
+        referralService.getProgram(),
+      ]);
+    } catch (error) {
+      console.error("Failed to load referral data:", error);
+    }
+  }
+});
 
-const topSection = {
+const topSection = computed(() => ({
   label: t("referral.totally_earned"),
-  value: formatTotalBalance(totallyEarned, "USD"),
-};
+  value: formatTotalBalance(referralStore.balance?.totallyEarned || 0, "USD"),
+}));
 
-const bottomSection = {
+const bottomSection = computed(() => ({
   label: t("referral.unclaimed_balance"),
-  value: formatTotalBalance(unclaimedBalance, "USD"),
+  value: formatTotalBalance(referralStore.balance?.unclaimedBalance || 0, "USD"),
   buttonText: t("referral.transfer"),
   buttonColor: "white" as const,
   buttonTextColor: "dark" as const,
   onButtonClick: () => {
     router.push(localePath("/referral/transfer"));
   },
-};
+}));
 
-// Mock data для статистики рефералов
-const statsBlock = {
-  totalLabel: t("referral.totally_invited"),
-  totalCount: "321",
-  levels: [
-    {
-      label: t("referral.level_1_referrals"),
-      count: "100",
-      showInfoIcon: true,
-      infoText: "Level 1 referrals info",
-    },
-    {
-      label: t("referral.level_2_referrals"),
-      count: "100",
-      showInfoIcon: true,
-      infoText: "Level 2 referrals info",
-    },
-    {
-      label: t("referral.level_3_referrals"),
-      count: "121",
-      showInfoIcon: true,
-      infoText: "Level 3 referrals info",
-    },
-  ],
-};
+const statsBlock = computed(() => {
+  if (!referralStore.stats) {
+    return {
+      totalLabel: t("referral.totally_invited"),
+      totalCount: "0",
+      levels: [],
+    };
+  }
 
-// Mock data для карточки реферальной программы
-const programCard = {
-  title: t("referral.program_title"),
-  commissionRules: [
-    t("referral.rule_1"),
-    t("referral.rule_2"),
-    t("referral.rule_3"),
-  ],
-  referralLink: "Https/:www.Linkhere2909302",
-  copyButtonText: t("referral.copy"),
-};
+  return {
+    totalLabel: t("referral.totally_invited"),
+    totalCount: referralStore.stats.totalCount,
+    levels: referralStore.stats.levels.map((level: any) => ({
+      label: level.label,
+      count: level.count,
+      showInfoIcon: level.showInfoIcon,
+      infoText: level.infoText,
+    })),
+  };
+});
+
+const programCard = computed(() => {
+  if (!referralStore.program) {
+    return {
+      title: t("referral.program_title"),
+      commissionRules: [
+        t("referral.rule_1"),
+        t("referral.rule_2"),
+        t("referral.rule_3"),
+      ],
+      referralLink: "",
+      copyButtonText: t("referral.copy"),
+    };
+  }
+
+  return {
+    title: referralStore.program.title || t("referral.program_title"),
+    commissionRules: referralStore.program.commissionRules || [
+      t("referral.rule_1"),
+      t("referral.rule_2"),
+      t("referral.rule_3"),
+    ],
+    referralLink: referralStore.program.referralLink,
+    copyButtonText: referralStore.program.copyButtonText || t("referral.copy"),
+  };
+});
 </script>

@@ -5,7 +5,7 @@
         <CheckboxIcon />
       </div>
       <div>
-        <img src="@/assets/images/basket-card.png" alt="">
+        <img :src="images.basketCard" alt="">
       </div>
       <h3>Apple card 1000 руб, РУ регион</h3>
     </div>
@@ -24,6 +24,9 @@
 import CheckboxIcon from '~/components/icons/CheckboxIcon.vue';
 import MinusIcon from '~/components/icons/MinusIcon.vue';
 import PlusIcon from '~/components/icons/PlusIcon.vue';
+import { useAssets } from "~/shared/composables/useAssets";
+
+const { images } = useAssets();
 
 const quantity = ref(1)
 

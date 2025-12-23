@@ -36,7 +36,7 @@
         <p class="text-text-tertiary text-sm">{{ order.description }}</p>
         <!-- Shopping Bag Icon - below description on mobile, left side -->
         <img
-          src="~/assets/svg/dark/Subtract.svg"
+          :src="icons.minus"
           alt="Shopping Bag"
           class="w-5 h-5 text-text-tertiary flex-shrink-0 self-start"
         />
@@ -50,7 +50,7 @@
       
       <!-- Desktop: Shopping Bag Icon -->
       <img
-        src="~/assets/svg/dark/Subtract.svg"
+        :src="icons.minus"
         alt="Shopping Bag"
         class="hidden md:block w-5 h-5 text-text-tertiary flex-shrink-0"
       />
@@ -97,6 +97,9 @@
 
 <script setup lang="ts">
 import Button from "~/shared/ui/Button.vue";
+import { useAssets } from "~/shared/composables/useAssets";
+
+const { icons } = useAssets();
 
 interface Order {
   id: string;

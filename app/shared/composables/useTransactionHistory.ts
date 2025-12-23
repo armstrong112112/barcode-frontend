@@ -1,4 +1,4 @@
-import { ref, computed } from "vue";
+import { ref, computed, type Ref, type MaybeRefOrGetter, toValue } from "vue";
 
 export interface Transaction {
   id: number;
@@ -6,7 +6,7 @@ export interface Transaction {
   date: string;
   category: string;
   value: string;
-  svg: string;
+  svg?: string;
   status: string;
 }
 
@@ -16,8 +16,10 @@ export interface TransactionCategory {
   filter: (transaction: Transaction) => boolean;
 }
 
-export function useTransactionHistory(initialHistory: Transaction[]) {
-  const history = ref<Transaction[]>(initialHistory);
+export function useTransactionHistory(
+  initialHistory: MaybeRefOrGetter<Transaction[]>
+) {
+  const history = computed(() => toValue(initialHistory));
   const filterCategory = ref<string>("");
 
   const categories: TransactionCategory[] = [
@@ -78,28 +80,31 @@ export function useTransactionHistory(initialHistory: Transaction[]) {
   };
 
   const addTransaction = (transaction: Transaction) => {
-    history.value.unshift(transaction);
+    // Note: This won't work if history is computed from store
+    // Use store actions directly instead
+    console.warn(
+      "addTransaction: Use store actions directly for reactive data"
+    );
   };
 
   const updateTransaction = (id: number, updates: Partial<Transaction>) => {
-    const index = history.value.findIndex(t => t.id === id);
-    if (index !== -1) {
-      history.value[index] = {
-        ...history.value[index],
-        ...updates,
-      } as Transaction;
-    }
+    // Note: This won't work if history is computed from store
+    // Use store actions directly instead
+    console.warn(
+      "updateTransaction: Use store actions directly for reactive data"
+    );
   };
 
   const removeTransaction = (id: number) => {
-    const index = history.value.findIndex(t => t.id === id);
-    if (index !== -1) {
-      history.value.splice(index, 1);
-    }
+    // Note: This won't work if history is computed from store
+    // Use store actions directly instead
+    console.warn(
+      "removeTransaction: Use store actions directly for reactive data"
+    );
   };
 
   return {
-    history: readonly(history),
+    history,
     categories,
     filterCategory: readonly(filterCategory),
     filteredHistory,

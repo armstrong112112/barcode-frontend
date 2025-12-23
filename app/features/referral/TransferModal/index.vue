@@ -3,6 +3,7 @@
   <div
     v-if="props.isOpen"
     class="fixed inset-0 z-[100] pointer-events-none transfer-gradient-overlay"
+    :style="overlayStyle"
   />
   <UDrawer
     v-if="isMobile"
@@ -42,6 +43,43 @@
 
 <script setup lang="ts">
 import Content from "./content.vue";
+import { useAssets } from "~/shared/composables/useAssets";
+
+const { backgrounds } = useAssets();
+
+const windowWidth = ref(0);
+
+onMounted(() => {
+  if (process.client) {
+    windowWidth.value = window.innerWidth;
+    const updateWidth = () => {
+      windowWidth.value = window.innerWidth;
+    };
+    window.addEventListener('resize', updateWidth);
+    onUnmounted(() => {
+      window.removeEventListener('resize', updateWidth);
+    });
+  }
+});
+
+const overlayStyle = computed(() => {
+  const isMobile = windowWidth.value <= 480;
+  const isTablet = windowWidth.value <= 1024 && windowWidth.value > 480;
+  
+  let bgImage = backgrounds.error;
+  if (isMobile) {
+    bgImage = backgrounds.errorMobile;
+  } else if (isTablet) {
+    bgImage = backgrounds.errorTablet;
+  }
+  
+  return {
+    backgroundImage: `url('${bgImage}')`,
+    backgroundSize: 'cover',
+    backgroundPosition: 'center',
+    backgroundRepeat: 'no-repeat',
+  };
+});
 
 interface SourceOption {
   label: string;
@@ -133,21 +171,6 @@ const contentProps = computed(() => ({
 
 <style scoped>
 .transfer-gradient-overlay {
-  background-image: url('@/assets/images/bg-error.png');
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-}
-
-@media (max-width: 1024px) {
-  .transfer-gradient-overlay {
-    background-image: url('@/assets/images/bg-error-tablet.png');
-  }
-}
-
-@media (max-width: 480px) {
-  .transfer-gradient-overlay {
-    background-image: url('@/assets/images/bg-error-mobile.png');
-  }
+  /* Background styles are applied via :style binding */
 }
 </style>

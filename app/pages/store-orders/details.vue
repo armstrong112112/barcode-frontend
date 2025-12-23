@@ -28,11 +28,13 @@
 
 <script setup lang="ts">
 import OrderDetailsItem from "~/features/store-orders/OrderDetailsItem.vue";
+import { useAssets } from "~/shared/composables/useAssets";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
+const { images } = useAssets();
 
-import basketCardImage from '~/assets/images/basket-card.png';
+const basketCardImage = images.basketCard;
 
 const orders = [
   {

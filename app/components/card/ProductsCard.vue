@@ -1,7 +1,7 @@
 <template>
   <NuxtLink :to="link">
     <div class="h-[257px] w-full mb-2 rounded-lg overflow-hidden">
-      <img src="@/assets/images/products-card.png" alt="" class="w-full h-full object-cover">
+      <img :src="productImage" alt="" class="w-full h-full object-cover">
     </div>
     <div>
       <span class="text-lg font-medium">{{ price }}</span>
@@ -11,6 +11,7 @@
 </template>
 
 <script setup lang="ts">
+import { useAssets } from "~/shared/composables/useAssets";
 
 export interface ProductsCardProps {
   title: string;
@@ -20,6 +21,9 @@ export interface ProductsCardProps {
 }
 
 const { title, price, image } = defineProps<ProductsCardProps>()
+const { images } = useAssets();
+
+const productImage = computed(() => image || images.productsCard);
 
 </script>
 

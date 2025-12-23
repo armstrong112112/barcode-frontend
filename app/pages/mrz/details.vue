@@ -15,30 +15,15 @@
         </div>
 
         <div class="flex items-center gap-3">
-          <Button
-            color="white"
-            text-color="dark"
-            class="px-4 py-2 text-sm font-semibold"
-            :on-click="handleReCreate"
-          >
+          <Button color="white" text-color="dark" class="px-4 py-2 text-sm font-semibold" :on-click="handleReCreate">
             {{ $t("mrz.re_create") }}
           </Button>
-          <Button
-            color="white"
-            text-color="dark"
-            class="px-4 py-2 text-sm font-semibold bg-[#2B2B2B] text-white"
-            :on-click="handleFreeAdjustment"
-          >
+          <Button color="white" text-color="dark" class="px-4 py-2 text-sm font-semibold bg-[#2B2B2B] text-white"
+            :on-click="handleFreeAdjustment">
             {{ $t("mrz.free_adjustment") }}
           </Button>
-          <button
-            @click="handleDelete"
-            class="p-2 hover:bg-bg-tertiary rounded-lg transition-colors"
-          >
-            <UIcon
-              name="i-heroicons-trash"
-              class="w-5 h-5 text-negative hover:text-negative"
-            />
+          <button @click="handleDelete" class="p-2 hover:bg-bg-tertiary rounded-lg transition-colors">
+            <UIcon name="i-heroicons-trash" class="w-5 h-5 text-negative hover:text-negative" />
           </button>
         </div>
       </div>
@@ -49,57 +34,34 @@
       </h2>
 
       <!-- MRZ Data Fields -->
-      <MRZDataFields
-        :labels="dataFieldsLabels"
-        :mrz-lines="mrzLines"
-        class="mb-6"
-      />
+      <MRZDataFields :labels="dataFieldsLabels" :mrz-lines="mrzLines" class="mb-6" />
 
       <div class="w-full h-px bg-[var(--ui-secondary)] mb-6"></div>
 
       <!-- MRZ Verification -->
-      <MRZVerification
-        :title="$t('mrz.verification.title')"
-        :verification-cards="verificationCards"
+      <MRZVerification :title="$t('mrz.verification.title')" :verification-cards="verificationCards"
         :validate-button-text="$t('mrz.verification.run_validation')"
         :package-plan-text="$t('mrz.verification.package_plan_text')"
-        :pay-as-you-go-text="$t('mrz.verification.pay_as_you_go_text')"
-        :on-validate="handleValidation"
-        class="mb-6"
-      />
+        :pay-as-you-go-text="$t('mrz.verification.pay_as_you_go_text')" :on-validate="handleValidation" class="mb-6" />
 
       <div class="w-full h-px bg-[var(--ui-secondary)] mb-6"></div>
 
       <!-- Details Table -->
-      <MRZDetailsTable
-        :title="$t('mrz.details.title')"
-        :rows="detailsRows"
-      />
+      <MRZDetailsTable :title="$t('mrz.details.title')" :rows="detailsRows" />
 
       <!-- Delete Confirmation Modal -->
-      <ConfirmModal
-        :is-open="isDeleteModalOpen"
-        :title="$t('mrz.delete_modal.title')"
-        :description="$t('mrz.delete_modal.description')"
-        :confirm-button-text="$t('mrz.delete_modal.delete_button')"
-        :cancel-button-text="$t('mrz.delete_modal.cancel_button')"
-        @update:is-open="isDeleteModalOpen = $event"
-        @confirm="handleDeleteConfirm"
-        @cancel="handleDeleteCancel"
-      />
+      <ConfirmModal :is-open="isDeleteModalOpen" :title="$t('mrz.delete_modal.title')"
+        :description="$t('mrz.delete_modal.description')" :confirm-button-text="$t('mrz.delete_modal.delete_button')"
+        :cancel-button-text="$t('mrz.delete_modal.cancel_button')" @update:is-open="isDeleteModalOpen = $event"
+        @confirm="handleDeleteConfirm" @cancel="handleDeleteCancel" />
 
       <!-- Free Adjustment Modal -->
-      <InfoModal
-        :is-open="isFreeAdjustmentModalOpen"
-        :title="$t('mrz.free_adjustment_modal.title')"
+      <InfoModal :is-open="isFreeAdjustmentModalOpen" :title="$t('mrz.free_adjustment_modal.title')"
         :description="$t('mrz.free_adjustment_modal.description')"
         :confirm-button-text="$t('mrz.free_adjustment_modal.proceed_button')"
-        :cancel-button-text="$t('mrz.free_adjustment_modal.cancel_button')"
-        icon="i-heroicons-exclamation-triangle"
-        @update:is-open="isFreeAdjustmentModalOpen = $event"
-        @confirm="handleFreeAdjustmentConfirm"
-        @cancel="handleFreeAdjustmentCancel"
-      />
+        :cancel-button-text="$t('mrz.free_adjustment_modal.cancel_button')" icon="i-heroicons-exclamation-triangle"
+        @update:is-open="isFreeAdjustmentModalOpen = $event" @confirm="handleFreeAdjustmentConfirm"
+        @cancel="handleFreeAdjustmentCancel" />
     </div>
   </NuxtLayout>
 </template>
@@ -111,9 +73,11 @@ import MRZVerification from "~/features/mrz/MRZVerification.vue";
 import MRZDetailsTable from "~/features/mrz/MRZDetailsTable.vue";
 import ConfirmModal from "~/shared/ui/ConfirmModal.vue";
 import InfoModal from "~/shared/ui/InfoModal.vue";
+import { useAssets } from "~/shared/composables/useAssets";
 
 const { t } = useI18n();
 const localePath = useLocalePath();
+const { images } = useAssets();
 
 const isDeleteModalOpen = ref(false);
 const isFreeAdjustmentModalOpen = ref(false);
@@ -140,19 +104,19 @@ const verificationCards = [
     label: "VS VeriScan",
     logoText: "VS",
     logoBgClass: "bg-blue-600",
-    icon: "_nuxt/assets/images/VeriScan.png"
+    icon: images.veriScan
   },
   {
     label: "checkpoint from MRI Software",
     logoText: "✓",
     logoBgClass: "bg-orange-600",
-    icon: "_nuxt/assets/images/checkpoint.png"
+    icon: images.checkpoint
   },
   {
     label: "intellicheck",
     logoText: "i",
     logoBgClass: "bg-blue-600",
-    icon: "_nuxt/assets/images/intellicheck.png"
+    icon: images.intellicheck
   },
 ];
 
@@ -206,4 +170,3 @@ const handleValidation = () => {
   console.log("Run validation clicked");
 };
 </script>
-

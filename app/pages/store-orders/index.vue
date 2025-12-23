@@ -29,13 +29,14 @@
 <script setup lang="ts">
 import Select from "~/shared/ui/Select.vue";
 import OrderCard from "~/features/store-orders/OrderCard.vue";
+import { useAssets } from "~/shared/composables/useAssets";
 
 const { t } = useI18n();
 const router = useRouter();
 const localePath = useLocalePath();
+const { images } = useAssets();
 
-// Используем правильные пути для изображений из assets
-import basketCardImage from '~/assets/images/basket-card.png';
+const basketCardImage = images.basketCard;
 
 const orders = [
   {

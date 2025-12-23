@@ -33,8 +33,23 @@ export default defineNuxtConfig({
   css: ["~/assets/css/main.css", "swiper/css", "swiper/css/thumbs"],
   vite: {
     server: {
-      allowedHosts: ["1bc9addd6540.ngrok-free.app"],
+      allowedHosts: process.env.NUXT_ALLOWED_HOSTS
+        ? process.env.NUXT_ALLOWED_HOSTS.split(",")
+        : [],
     },
     plugins: [tailwindcss()],
+  },
+
+  runtimeConfig: {
+    // Private keys (only available on server-side)
+    // apiSecret: process.env.API_SECRET,
+
+    // Public keys (exposed to client-side)
+    public: {
+      apiBaseUrl:
+        process.env.NUXT_PUBLIC_API_BASE_URL || "http://localhost:3000",
+      allowedHosts: process.env.NUXT_ALLOWED_HOSTS || "",
+      apiMode: process.env.NUXT_PUBLIC_API_MODE || "mock",
+    },
   },
 });

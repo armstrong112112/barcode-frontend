@@ -17,7 +17,7 @@
         }"
         >
         <SwiperSlide v-for="item in 5" :key="item" class="relative h-full rounded-[24px] overflow-hidden">
-          <div class="bg h-full w-full"><img src="@/assets/images/store.png" alt="" class="h-full w-full object-cover"></div>
+          <div class="bg h-full w-full"><img :src="images.store" alt="" class="h-full w-full object-cover"></div>
           <div class="absolute top-10 left-10">
             <p class="text-lg font-medium mb-1">Product</p>
             <h2 class="lg:text-[28px] lg:mb-9">Microsoft office 360</h2>
@@ -40,9 +40,12 @@
 import Button from '~/shared/ui/Button.vue';
 import ProductsCard from '~/components/card/ProductsCard.vue';
 import ShopCategoryAndSearch from './components/ShopCategoryAndSearch.vue';
+import { useAssets } from "~/shared/composables/useAssets";
 
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { Pagination, Autoplay } from 'swiper/modules';
+
+const { images } = useAssets();
 </script>
 
 <style scoped lang="css">

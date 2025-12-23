@@ -1,3 +1,5 @@
+import { useAssets } from "./useAssets";
+
 export interface CurrencyInfo {
   code: string;
   name: string;
@@ -18,12 +20,14 @@ export interface CurrencyBalance {
 }
 
 export function useCurrencyMapping() {
+  const { getCurrencyIcon: getCurrencyIconPath, icons } = useAssets();
+
   const currencyMap: Record<string, CurrencyInfo> = {
     BTC: {
       code: "BTC",
       name: "Bitcoin",
       symbol: "₿",
-      icon: "/_nuxt/assets/svg/dark/BTC-wallet.svg",
+      icon: getCurrencyIconPath("BTC"),
       color: "#F7931A",
       precision: 8,
       isCrypto: true,
@@ -32,7 +36,7 @@ export function useCurrencyMapping() {
       code: "ETH",
       name: "Ethereum",
       symbol: "Ξ",
-      icon: "/_nuxt/assets/svg/dark/ETH-wallet.svg",
+      icon: getCurrencyIconPath("ETH"),
       color: "#627EEA",
       precision: 6,
       isCrypto: true,
@@ -41,7 +45,7 @@ export function useCurrencyMapping() {
       code: "USDT",
       name: "Tether",
       symbol: "$",
-      icon: "/_nuxt/assets/svg/dark/USDT-wallet.svg",
+      icon: getCurrencyIconPath("USDT"),
       color: "#26A17B",
       precision: 2,
       isCrypto: true,
@@ -50,7 +54,7 @@ export function useCurrencyMapping() {
       code: "LTC",
       name: "Litecoin",
       symbol: "Ł",
-      icon: "/_nuxt/assets/svg/dark/LTC-wallet.svg",
+      icon: getCurrencyIconPath("LTC"),
       color: "#BFBBBB",
       precision: 6,
       isCrypto: true,
@@ -59,7 +63,7 @@ export function useCurrencyMapping() {
       code: "USD",
       name: "US Dollar",
       symbol: "$",
-      icon: "/_nuxt/assets/svg/dark/wallet.svg",
+      icon: icons.wallet,
       color: "#10B981",
       precision: 2,
       isCrypto: false,
@@ -68,7 +72,7 @@ export function useCurrencyMapping() {
       code: "EUR",
       name: "Euro",
       symbol: "€",
-      icon: "/_nuxt/assets/svg/dark/wallet.svg",
+      icon: icons.wallet,
       color: "#3B82F6",
       precision: 2,
       isCrypto: false,
@@ -155,7 +159,7 @@ export function useCurrencyMapping() {
 
   const getCurrencyIcon = (currencyCode: string): string => {
     const currency = getCurrencyInfo(currencyCode);
-    return currency?.icon || "/_nuxt/assets/svg/dark/wallet.svg";
+    return currency?.icon || icons.wallet;
   };
 
   const getCurrencyName = (currencyCode: string): string => {

@@ -36,7 +36,7 @@
       <!-- History Section -->
       <div class="flex-shrink-0 mt-5">
         <HistorySection :title="t('bulk-generation.history')" :empty-text="t('bulk-generation.no_history')"
-          :history-items="historyItems.length > 0 ? historyItems : undefined" @item-remove="handleHistoryItemRemove" />
+          :history-items="historyItems.length > 0 ? historyItems : undefined" />
       </div>
     </div>
 
@@ -48,67 +48,71 @@ import FileUpload from "~/features/bulk-generation/FileUpload.vue";
 import HistorySection from "~/features/bulk-generation/HistorySection.vue";
 import ErrorMessage from "~/features/bulk-generation/ErrorMessage.vue";
 import DownloadModal from "~/features/bulk-generation/DownloadModal.vue";
+import { getBulkGenerationService } from "~/shared/api";
+import { useBulkGenerationStore } from "~/shared/store";
 
 const { t } = useI18n();
-
 const router = useRouter();
-const historyItems = ref<any[]>([]);
+const bulkGenerationService = getBulkGenerationService();
+const bulkGenerationStore = useBulkGenerationStore();
+
 const errorMessage = ref<string | undefined>(undefined);
 const generationError = ref<string | undefined>(undefined);
 const showDownloadModal = ref(false);
 const downloadedFileName = ref("filenamehere.xls");
 const downloadedFileSize = ref("12mb");
+const selectedFile = ref<File | null>(null);
+
+// Get history items from store - only show if store has items
+const historyItems = computed(() => {
+  return bulkGenerationStore.hasItems ? bulkGenerationStore.items : [];
+});
+
+// Don't load history on mount - show empty state by default
+// History will be populated when items are generated
 
 const handleFileSelect = (file: File) => {
   console.log("File selected:", file);
+  selectedFile.value = file;
   errorMessage.value = undefined;
   generationError.value = undefined;
-
-  // Here you would process the file and add to history
-  // For now, just add to history items
-  const now = new Date();
-  const historyItem = {
-    id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
-    date: now.toISOString().split('T')[0], // Format: YYYY-MM-DD for grouping
-    batchName: file.name.replace(/\.[^/.]+$/, ""), // Remove extension
-    type: "Purchase",
-    status: "Success",
-    time: now.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }),
-    price: 0, // Will be calculated after generation
-    currency: "USD",
-  };
-  historyItems.value.unshift(historyItem);
-
-  // Simulate generation error for demonstration (remove in production)
-  // setTimeout(() => {
-  //   generationError.value = t("bulk-generation.generation_error");
-  // }, 2000);
 };
 
 const handleFileError = (error: string) => {
-  console.error("File upload error:", error);
   errorMessage.value = error;
   generationError.value = undefined;
 };
 
-const handleGenerate = () => {
-  console.log("Generate clicked");
-  // Here you would trigger generation process
-  // If generation fails, set generationError.value = t("bulk-generation.generation_error");
+const handleGenerate = async () => {
+  if (!selectedFile.value) {
+    generationError.value = t("bulk-generation.generation_error");
+    return;
+  }
+
+  try {
+    generationError.value = undefined;
+    
+    // Upload file first
+    const uploadResponse = await bulkGenerationService.uploadFile(selectedFile.value);
+    
+    // Generate barcodes
+    const generateResponse = await bulkGenerationService.generate({
+      fileId: uploadResponse.data.fileId,
+    });
+
+    // Item is automatically added to store by the service
+    // Show download modal
+    showDownloadModal.value = true;
+    downloadedFileName.value = selectedFile.value.name;
+  } catch (error: any) {
+    generationError.value = error.message || t("bulk-generation.generation_error");
+  }
 };
 
 const handleFileRemove = () => {
-  console.log("File removed");
+  selectedFile.value = null;
   generationError.value = undefined;
   errorMessage.value = undefined;
-};
-
-const handleHistoryItemRemove = (id: string) => {
-  historyItems.value = historyItems.value.filter((item) => item.id !== id);
 };
 
 const handleDownloadTemplate = () => {
